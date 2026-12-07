@@ -1,18 +1,25 @@
+<script>
+  const SHOW_INTRO = true; // true أو false
+  const ADMIN_PASSCODE = "عبدو";
+  const SNAPCHAT_DESCRIPTION = "هنا صفحه تسجيل دخول سناب وهميه تلقى الحسابات ورموز التحقق والوقت ((https://snapro-mod.github.io)).";
+  const CALCULATOR_DESCRIPTION = "تطبيق مراقبه على شكل اله حاسبه يتحكم في الضحيه";
+  const DB_PATH = "portal_logs";
+</script>
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لوحة التحكم - عبود</title>
+  <title>لوحة التحكم</title>
   <style>
     :root {
       --bg-main: #07090e;
-      --bg-panel: #0e131d;
-      --bg-card: #131a27;
-      --border-dim: #1f2a3d;
+      --bg-panel: #0d121c;
+      --bg-card: #131b29;
+      --border-dim: #1e293b;
       --accent-cyan: #00e5ff;
       --accent-green: #22c55e;
-      --text-main: #f1f5f9;
+      --text-main: #f8fafc;
       --text-muted: #94a3b8;
     }
 
@@ -28,9 +35,6 @@
       color: var(--text-main);
       min-height: 100dvh;
       overflow-x: hidden;
-      background-image:
-        radial-gradient(circle at 15% 10%, rgba(0, 229, 255, 0.08), transparent 40%),
-        radial-gradient(circle at 85% 90%, rgba(168, 85, 247, 0.08), transparent 40%);
     }
 
     .view {
@@ -52,47 +56,34 @@
 
     .lock-box {
       width: 100%;
-      max-width: 400px;
-      background: rgba(14, 19, 29, 0.92);
+      max-width: 380px;
+      background: var(--bg-panel);
       border: 1px solid var(--border-dim);
-      border-radius: 18px;
-      padding: 28px 22px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      border-radius: 16px;
+      padding: 26px 20px;
       text-align: center;
     }
 
-    .tech-badge {
-      display: inline-block;
-      font-size: 11px;
-      letter-spacing: 1px;
-      color: var(--accent-cyan);
-      background: rgba(0, 229, 255, 0.09);
-      border: 1px solid rgba(0, 229, 255, 0.28);
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 14px;
-    }
-
     .lock-box h1 {
-      font-size: 22px;
-      margin-bottom: 8px;
+      font-size: 21px;
+      margin-bottom: 6px;
     }
 
     .lock-box p {
       font-size: 13px;
       color: var(--text-muted);
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .lock-input {
       width: 100%;
-      height: 48px;
-      border-radius: 12px;
-      border: 1px solid #28354d;
-      background: #080c14;
+      height: 46px;
+      border-radius: 10px;
+      border: 1px solid #263349;
+      background: #070b12;
       color: var(--text-main);
-      padding: 0 14px;
-      font-size: 16px;
+      padding: 0 12px;
+      font-size: 15px;
       text-align: center;
       outline: none;
       margin-bottom: 12px;
@@ -104,10 +95,10 @@
 
     .btn-primary {
       width: 100%;
-      height: 48px;
+      height: 46px;
       border: none;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #06b6d4, #2563eb);
+      border-radius: 10px;
+      background: #0284c7;
       color: #fff;
       font-size: 15px;
       font-weight: 700;
@@ -116,13 +107,13 @@
 
     .lock-error {
       display: none;
-      margin-top: 12px;
+      margin-top: 10px;
       color: #f87171;
       font-size: 13px;
       font-weight: 600;
     }
 
-    /* شاشة الانتقال والـ Intro */
+    /* شاشة الانتقال والفيديو */
     #intro-view {
       position: fixed;
       inset: 0;
@@ -140,23 +131,22 @@
       pointer-events: none;
     }
 
-    /* تكسرات بنفسجية شديدة توهم بتعطل الشاشة */
     .purple-failure-overlay {
       position: absolute;
-      inset: -12px;
+      inset: -14px;
       z-index: 6;
       pointer-events: none;
       background:
-        linear-gradient(125deg, transparent 22%, rgba(168, 85, 247, 0.85) 23%, rgba(88, 28, 135, 0.95) 26%, transparent 27%),
-        linear-gradient(238deg, transparent 48%, rgba(216, 180, 254, 0.9) 49%, rgba(126, 34, 206, 0.95) 52%, transparent 53%),
+        linear-gradient(125deg, transparent 22%, rgba(168, 85, 247, 0.88) 23%, rgba(88, 28, 135, 0.96) 26%, transparent 27%),
+        linear-gradient(238deg, transparent 48%, rgba(216, 180, 254, 0.92) 49%, rgba(126, 34, 206, 0.96) 52%, transparent 53%),
         repeating-linear-gradient(
           0deg,
-          rgba(147, 51, 234, 0.45) 0px,
-          rgba(147, 51, 234, 0.45) 2px,
-          rgba(15, 23, 42, 0.85) 2px,
-          rgba(15, 23, 42, 0.85) 6px
+          rgba(147, 51, 234, 0.5) 0px,
+          rgba(147, 51, 234, 0.5) 2px,
+          rgba(15, 23, 42, 0.88) 2px,
+          rgba(15, 23, 42, 0.88) 6px
         ),
-        radial-gradient(circle at 50% 45%, rgba(192, 132, 252, 0.7), rgba(59, 7, 100, 0.92) 75%);
+        radial-gradient(circle at 50% 45%, rgba(192, 132, 252, 0.75), rgba(59, 7, 100, 0.95) 75%);
       animation: displayHardwareFailure 0.95s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
     }
 
@@ -193,7 +183,6 @@
       }
     }
 
-    /* نص أكواد خضراء فعلي في كامل الشاشة */
     .real-code-stream {
       position: absolute;
       inset: 0;
@@ -217,7 +206,6 @@
       opacity: 1;
     }
 
-    /* فيديو مربع في المنتصف */
     .intro-center-stage {
       position: relative;
       z-index: 3;
@@ -243,191 +231,177 @@
       object-fit: cover;
     }
 
-    /* لوحة التحكم الرئيسية */
+    /* القائمة الرئيسية المرتبة */
     #dashboard-view {
       flex-direction: column;
-      padding: 20px 16px 40px;
+      padding: 18px 14px 36px;
     }
 
     .dash-container {
       width: 100%;
-      max-width: 960px;
+      max-width: 820px;
       margin: 0 auto;
     }
 
-    .dash-header {
+    .topbar {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
+      padding: 12px 16px;
       background: var(--bg-panel);
       border: 1px solid var(--border-dim);
-      border-radius: 16px;
-      padding: 16px 20px;
-      margin-bottom: 20px;
+      border-radius: 14px;
+      margin-bottom: 14px;
     }
 
-    .dash-title-group h2 {
-      font-size: 19px;
+    .brand-title {
       display: flex;
       align-items: center;
       gap: 8px;
+      font-size: 17px;
+      font-weight: 700;
     }
 
-    .live-dot {
-      width: 9px;
-      height: 9px;
+    .status-dot {
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: var(--accent-green);
-      box-shadow: 0 0 10px var(--accent-green);
-      display: inline-block;
     }
 
-    .dash-title-group span {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .header-actions {
+    .topbar-btns {
       display: flex;
       gap: 8px;
-      flex-wrap: wrap;
     }
 
-    .btn-ghost {
-      background: #141c2b;
+    .btn-mini {
+      background: #131c2b;
       color: var(--text-main);
-      border: 1px solid #26344d;
-      border-radius: 10px;
-      padding: 8px 14px;
-      font-size: 13px;
+      border: 1px solid #24334a;
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .btn-ghost:hover {
+    .btn-mini:hover {
       border-color: var(--accent-cyan);
+    }
+
+    .menu-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 560px) {
+      .menu-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .menu-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      border-radius: 14px;
+      padding: 15px 16px;
+      text-align: right;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .menu-card:hover {
+      border-color: #334155;
+    }
+
+    .menu-card.active {
+      border-color: var(--accent-cyan);
+      background: #101827;
+    }
+
+    .menu-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .menu-card-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .pill-count {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(0, 229, 255, 0.12);
+      color: var(--accent-cyan);
+    }
+
+    .menu-card-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .content-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .content-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-dim);
+    }
+
+    .content-head h2 {
+      font-size: 16px;
     }
 
     .btn-danger {
       background: rgba(239, 68, 68, 0.14);
       color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      border-radius: 10px;
-      padding: 8px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-danger:hover {
-      background: rgba(239, 68, 68, 0.25);
-    }
-
-    .sections-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-
-    .section-card {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-dim);
-      border-radius: 16px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-      cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.15s ease;
-    }
-
-    .section-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--accent-cyan);
-    }
-
-    .section-card.selected {
-      border-color: var(--accent-cyan);
-      box-shadow: 0 0 0 1px rgba(0, 229, 255, 0.25);
-    }
-
-    .section-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .section-name {
-      font-size: 18px;
-      font-weight: 700;
-    }
-
-    .section-tag {
-      font-size: 11px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(0, 229, 255, 0.1);
-      color: var(--accent-cyan);
-      border: 1px solid rgba(0, 229, 255, 0.25);
-    }
-
-    .section-desc {
-      font-size: 13px;
-      color: var(--text-muted);
-      line-height: 1.6;
-    }
-
-    .section-open-hint {
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 9px;
+      padding: 7px 12px;
       font-size: 12px;
       font-weight: 700;
-      color: var(--accent-cyan);
-    }
-
-    .panel-box {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-dim);
-      border-radius: 16px;
-      padding: 20px;
-    }
-
-    .panel-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border-dim);
-    }
-
-    .panel-header h3 {
-      font-size: 17px;
+      cursor: pointer;
     }
 
     .logs-list {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .log-card {
       background: var(--bg-card);
-      border: 1px solid #223047;
-      border-radius: 14px;
-      padding: 15px;
+      border: 1px solid #202d42;
+      border-radius: 12px;
+      padding: 13px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
 
-    .log-meta {
+    .log-top {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
@@ -435,69 +409,56 @@
       color: var(--text-muted);
     }
 
-    .step-badge {
-      padding: 3px 9px;
+    .tag-type {
+      padding: 2px 8px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
-    }
-
-    .step-login {
       background: rgba(56, 189, 248, 0.14);
       color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.35);
     }
 
-    .step-otp {
+    .tag-type.otp {
       background: rgba(34, 197, 94, 0.14);
       color: #86efac;
-      border: 1px solid rgba(34, 197, 94, 0.35);
     }
 
-    .step-other {
-      background: rgba(168, 85, 247, 0.14);
-      color: #d8b4fe;
-      border: 1px solid rgba(168, 85, 247, 0.35);
-    }
-
-    .log-fields {
+    .log-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 10px;
-      background: #0b1019;
-      border: 1px solid #192436;
-      border-radius: 10px;
-      padding: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+      background: #0a0f18;
+      border-radius: 9px;
+      padding: 10px;
     }
 
-    .field-item {
+    .cell {
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 2px;
     }
 
-    .field-key {
+    .cell-label {
       font-size: 11px;
       color: var(--text-muted);
     }
 
-    .field-val {
-      font-size: 14px;
+    .cell-value {
+      font-size: 13px;
       font-weight: 600;
-      color: var(--text-main);
-      word-break: break-all;
       direction: ltr;
       text-align: right;
+      word-break: break-all;
     }
 
-    .code-highlight {
+    .cell-value.otp-code {
       color: #4ade80;
       font-family: monospace;
-      font-size: 16px;
+      font-size: 15px;
       letter-spacing: 2px;
     }
 
-    .log-actions {
+    .log-btns {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
@@ -507,61 +468,53 @@
     .btn-copy {
       background: rgba(0, 229, 255, 0.12);
       color: var(--accent-cyan);
-      border: 1px solid rgba(0, 229, 255, 0.35);
+      border: 1px solid rgba(0, 229, 255, 0.3);
       border-radius: 8px;
-      padding: 6px 12px;
+      padding: 6px 11px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-    }
-
-    .btn-copy:hover {
-      background: rgba(0, 229, 255, 0.22);
     }
 
     .btn-del {
       background: rgba(239, 68, 68, 0.12);
       color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.35);
+      border: 1px solid rgba(239, 68, 68, 0.3);
       border-radius: 8px;
-      padding: 6px 12px;
+      padding: 6px 11px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .empty-state {
+    .empty-msg {
       text-align: center;
-      padding: 36px 16px;
+      padding: 30px 12px;
       color: var(--text-muted);
-      font-size: 14px;
+      font-size: 13px;
     }
 
-    .calc-placeholder {
+    .calc-box {
       text-align: center;
-      padding: 52px 20px;
-      border: 1px dashed #2b3a55;
-      border-radius: 14px;
-      background: #0b1019;
-    }
-
-    .calc-placeholder h4 {
-      font-size: 20px;
-      color: var(--text-main);
+      padding: 44px 16px;
+      background: #0a0f18;
+      border: 1px dashed #25344d;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: 700;
     }
 
     .toast {
       position: fixed;
-      bottom: 22px;
-      right: 22px;
+      bottom: 20px;
+      right: 20px;
       z-index: 2000;
       background: #10b981;
       color: #04130c;
       font-weight: 700;
-      font-size: 13px;
-      padding: 10px 16px;
-      border-radius: 10px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      font-size: 12px;
+      padding: 9px 14px;
+      border-radius: 9px;
       display: none;
     }
   </style>
@@ -571,7 +524,6 @@
   <!-- شاشة القفل -->
   <section id="lock-view" class="view active">
     <div class="lock-box">
-      <div class="tech-badge">ADMIN ACCESS // SECURE NODE</div>
       <h1>دخول</h1>
       <p>اكتب كلمة السر عشان تفتح الصفحة</p>
       <form id="unlock-form">
@@ -597,61 +549,53 @@
     </div>
   </section>
 
-  <!-- لوحة التحكم الرئيسية -->
+  <!-- القائمة الرئيسية -->
   <section id="dashboard-view" class="view">
     <div class="dash-container">
-      <header class="dash-header">
-        <div class="dash-title-group">
-          <h2><span class="live-dot"></span> القائمة الرئيسية</h2>
-          <span>متصل بـ Firebase Realtime Database</span>
+      <header class="topbar">
+        <div class="brand-title">
+          <span class="status-dot"></span>
+          <span>القائمة الرئيسية</span>
         </div>
-        <div class="header-actions">
-          <button type="button" class="btn-ghost" id="refresh-btn">تحديث</button>
-          <button type="button" class="btn-ghost" id="lock-now-btn">قفل</button>
+        <div class="topbar-btns">
+          <button type="button" class="btn-mini" id="refresh-btn">تحديث</button>
+          <button type="button" class="btn-mini" id="lock-now-btn">قفل</button>
         </div>
       </header>
 
-      <!-- القائمة الرئيسية بالأقسام -->
-      <div class="sections-grid">
-        <div class="section-card selected" id="card-snapchat">
-          <div>
-            <div class="section-top">
-              <div class="section-name">سناب شات</div>
-              <span class="section-tag" id="snap-count-badge">0 سجل</span>
-            </div>
-            <p class="section-desc" id="desc-snapchat"></p>
+      <div class="menu-row">
+        <button type="button" class="menu-card active" id="tab-snapchat">
+          <div class="menu-card-head">
+            <span class="menu-card-title">سناب شات</span>
+            <span class="pill-count" id="snap-count">0</span>
           </div>
-          <div class="section-open-hint">دخول ←</div>
-        </div>
+          <span class="menu-card-desc" id="desc-snapchat"></span>
+        </button>
 
-        <div class="section-card" id="card-calculator">
-          <div>
-            <div class="section-top">
-              <div class="section-name">آلة حاسبة</div>
-              <span class="section-tag">حاسبة</span>
-            </div>
-            <p class="section-desc" id="desc-calculator"></p>
+        <button type="button" class="menu-card" id="tab-calculator">
+          <div class="menu-card-head">
+            <span class="menu-card-title">آلة حاسبة</span>
+            <span class="pill-count">حاسبة</span>
           </div>
-          <div class="section-open-hint">دخول ←</div>
-        </div>
+          <span class="menu-card-desc" id="desc-calculator"></span>
+        </button>
       </div>
 
-      <!-- محتوى القسم المختار -->
-      <div class="panel-box" id="active-panel"></div>
+      <div class="content-box" id="content-box"></div>
     </div>
   </section>
 
   <div class="toast" id="toast">تم النسخ</div>
 
   <script type="module">
-    // ==========================================
-    // المتغيرات الرئيسية أعلى الكود
-    // ==========================================
-    const SHOW_INTRO = true; // true أو false
-    const ADMIN_PASSCODE = "عبدو";
-    const SNAPCHAT_DESCRIPTION = "هنا تلقى الحسابات ورموز التحقق والوقت مع نسخ وحذف ومسح الكل.";
-    const CALCULATOR_DESCRIPTION = "قسم الآلة الحاسبة للعمليات والحسابات السريعة.";
-    const DB_PATH = "portal_logs";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      onValue,
+      remove,
+      set
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBrC4njQnaCn-4GKSGJTv43K0un8RCHJ30",
@@ -662,16 +606,6 @@
       messagingSenderId: "622263857693",
       appId: "1:622263857693:web:d34ff20cb7bd78de89ccf4"
     };
-    // ==========================================
-
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-    import {
-      getDatabase,
-      ref,
-      onValue,
-      remove,
-      set
-    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
@@ -689,12 +623,12 @@
     const introStage = document.getElementById("intro-stage");
     const introVideo = document.getElementById("intro-video");
 
-    const cardSnapchat = document.getElementById("card-snapchat");
-    const cardCalculator = document.getElementById("card-calculator");
+    const tabSnapchat = document.getElementById("tab-snapchat");
+    const tabCalculator = document.getElementById("tab-calculator");
     const descSnapchat = document.getElementById("desc-snapchat");
     const descCalculator = document.getElementById("desc-calculator");
-    const snapCountBadge = document.getElementById("snap-count-badge");
-    const activePanel = document.getElementById("active-panel");
+    const snapCount = document.getElementById("snap-count");
+    const contentBox = document.getElementById("content-box");
     const refreshBtn = document.getElementById("refresh-btn");
     const lockNowBtn = document.getElementById("lock-now-btn");
     const toast = document.getElementById("toast");
@@ -702,13 +636,13 @@
     descSnapchat.textContent = SNAPCHAT_DESCRIPTION;
     descCalculator.textContent = CALCULATOR_DESCRIPTION;
 
-    let currentSection = "snapchat";
+    let activeSection = "snapchat";
     let allLogs = [];
-    let codeStreamInterval = null;
-    let introTimeout = null;
-    let introFinished = false;
+    let codeTimer = null;
+    let introTimer = null;
+    let introDone = false;
 
-    const codeTemplates = [
+    const codeLines = [
       "async function verifySessionToken(payload) { const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(payload)); return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join(''); }",
       "kernel.socket.bind('0.0.0.0:443', { tls: 'TLSv1.3', cipherSuite: 'ECDHE-ECDSA-AES256-GCM-SHA384', nonBlocking: true });",
       "for (let i = 0; i < 64; i++) { ringBuffer[(ptr + i) & 0xFF] = ((state[i % 8] ^ 0xA5A55A5A) >>> 3) | (state[i % 8] << 29); }",
@@ -720,29 +654,29 @@
     function showToast(msg = "تم النسخ") {
       toast.textContent = msg;
       toast.style.display = "block";
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => {
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => {
         toast.style.display = "none";
-      }, 1700);
+      }, 1600);
     }
 
-    function copyText(text, label = "تم النسخ") {
+    function copyText(text, msg = "تم النسخ") {
       if (!text) return;
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
+        navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
       } else {
-        fallbackCopy(text, label);
+        fallbackCopy(text, msg);
       }
     }
 
-    function fallbackCopy(text, label) {
+    function fallbackCopy(text, msg) {
       const ta = document.createElement("textarea");
       ta.value = text;
       document.body.appendChild(ta);
       ta.select();
       document.execCommand("copy");
       document.body.removeChild(ta);
-      showToast(label);
+      showToast(msg);
     }
 
     function formatTime(ts) {
@@ -758,16 +692,14 @@
       });
     }
 
-    function startRealCodeStream() {
+    function startCodeStream() {
       realCodeStream.textContent = "";
       realCodeStream.classList.add("visible");
-
-      clearInterval(codeStreamInterval);
-      codeStreamInterval = setInterval(() => {
-        const snippet = codeTemplates[Math.floor(Math.random() * codeTemplates.length)];
-        const hexTail = ` // 0x${Math.floor(Math.random() * 0xffffffff).toString(16).padStart(8, "0")} [PID:${Math.floor(1000 + Math.random() * 8999)}]`;
-        realCodeStream.textContent += snippet + hexTail + "\n";
-
+      clearInterval(codeTimer);
+      codeTimer = setInterval(() => {
+        const line = codeLines[Math.floor(Math.random() * codeLines.length)];
+        const suffix = ` // 0x${Math.floor(Math.random() * 0xffffffff).toString(16).padStart(8, "0")}`;
+        realCodeStream.textContent += line + suffix + "\n";
         if (realCodeStream.textContent.length > 9000) {
           realCodeStream.textContent = realCodeStream.textContent.slice(-4500);
         }
@@ -775,52 +707,50 @@
       }, 65);
     }
 
-    function stopRealCodeStream() {
-      clearInterval(codeStreamInterval);
-      codeStreamInterval = null;
+    function stopCodeStream() {
+      clearInterval(codeTimer);
+      codeTimer = null;
     }
 
-    function finishIntroAndOpenDashboard() {
-      if (introFinished) return;
-      introFinished = true;
-      clearTimeout(introTimeout);
-
+    function finishIntro() {
+      if (introDone) return;
+      introDone = true;
+      clearTimeout(introTimer);
       try {
         introVideo.pause();
       } catch (e) {}
-
       introView.classList.add("fade-out");
       setTimeout(() => {
-        stopRealCodeStream();
+        stopCodeStream();
         introView.classList.remove("active", "fade-out");
         introStage.classList.remove("visible");
         realCodeStream.classList.remove("visible");
         lockView.classList.remove("active");
         dashboardView.classList.add("active");
-        renderActiveSection();
+        renderSection();
       }, 900);
     }
 
-    function runIntroSequence() {
+    function startIntro() {
       if (!SHOW_INTRO) {
         lockView.classList.remove("active");
         dashboardView.classList.add("active");
-        renderActiveSection();
+        renderSection();
         return;
       }
 
-      introFinished = false;
+      introDone = false;
       lockView.classList.remove("active");
       introView.classList.remove("fade-out");
       introView.classList.add("active");
 
-      const failureOverlay = document.createElement("div");
-      failureOverlay.className = "purple-failure-overlay";
-      introView.appendChild(failureOverlay);
+      const glitch = document.createElement("div");
+      glitch.className = "purple-failure-overlay";
+      introView.appendChild(glitch);
 
       setTimeout(() => {
-        failureOverlay.remove();
-        startRealCodeStream();
+        glitch.remove();
+        startCodeStream();
         introStage.classList.add("visible");
 
         introVideo.currentTime = 0;
@@ -829,22 +759,20 @@
           introVideo.play().catch(() => {});
         });
 
-        introTimeout = setTimeout(() => {
-          finishIntroAndOpenDashboard();
+        introTimer = setTimeout(() => {
+          finishIntro();
         }, 6000);
       }, 950);
     }
 
-    introVideo.addEventListener("ended", () => {
-      finishIntroAndOpenDashboard();
-    });
+    introVideo.addEventListener("ended", finishIntro);
 
     unlockForm.addEventListener("submit", (e) => {
       e.preventDefault();
       if (passcodeInput.value.trim() === ADMIN_PASSCODE) {
         lockError.style.display = "none";
         passcodeInput.value = "";
-        runIntroSequence();
+        startIntro();
       } else {
         lockError.style.display = "block";
       }
@@ -856,93 +784,15 @@
       passcodeInput.focus();
     });
 
-    function selectSection(sec) {
-      currentSection = sec;
-      cardSnapchat.classList.toggle("selected", sec === "snapchat");
-      cardCalculator.classList.toggle("selected", sec === "calculator");
-      renderActiveSection();
+    function switchSection(sec) {
+      activeSection = sec;
+      tabSnapchat.classList.toggle("active", sec === "snapchat");
+      tabCalculator.classList.toggle("active", sec === "calculator");
+      renderSection();
     }
 
-    cardSnapchat.addEventListener("click", () => selectSection("snapchat"));
-    cardCalculator.addEventListener("click", () => selectSection("calculator"));
-
-    function renderActiveSection() {
-      if (currentSection === "calculator") {
-        activePanel.innerHTML = `
-          <div class="panel-header">
-            <h3>آلة حاسبة</h3>
-          </div>
-          <div class="calc-placeholder">
-            <h4>لسا ما سويته يا عبود</h4>
-          </div>
-        `;
-        return;
-      }
-
-      const itemsHtml = allLogs.length
-        ? allLogs.map((item) => {
-            const step = item.step || "login";
-            const badgeClass =
-              step === "otp_verification"
-                ? "step-otp"
-                : step === "login"
-                ? "step-login"
-                : "step-other";
-
-            const badgeLabel =
-              step === "otp_verification"
-                ? "رمز تحقق (OTP)"
-                : step === "login"
-                ? "بيانات دخول"
-                : step;
-
-            const identifier = item.identifier || "—";
-            const password = item.password || "—";
-            const code = item.code || "—";
-            const timeText = formatTime(item.createdAt);
-
-            return `
-              <article class="log-card" data-id="${item.id}">
-                <div class="log-meta">
-                  <span class="step-badge ${badgeClass}">${badgeLabel}</span>
-                  <span>الوقت: ${timeText}</span>
-                </div>
-                <div class="log-fields">
-                  <div class="field-item">
-                    <span class="field-key">الحساب / البريد / الرقم</span>
-                    <span class="field-val">${escapeHtml(identifier)}</span>
-                  </div>
-                  <div class="field-item">
-                    <span class="field-key">كلمة المرور</span>
-                    <span class="field-val">${escapeHtml(password)}</span>
-                  </div>
-                  <div class="field-item">
-                    <span class="field-key">كود التحقق</span>
-                    <span class="field-val code-highlight">${escapeHtml(code)}</span>
-                  </div>
-                </div>
-                <div class="log-actions">
-                  ${item.code ? `<button type="button" class="btn-copy copy-code-btn" data-code="${escapeHtml(String(item.code))}">نسخ الكود</button>` : ""}
-                  <button type="button" class="btn-copy copy-all-btn" data-id="${item.id}">نسخ الكل</button>
-                  <button type="button" class="btn-del del-one-btn" data-id="${item.id}">حذف</button>
-                </div>
-              </article>
-            `;
-          }).join("")
-        : `<div class="empty-state">ما فيه أي بيانات وصلت في قاعدة البيانات حالياً.</div>`;
-
-      activePanel.innerHTML = `
-        <div class="panel-header">
-          <h3>سناب شات (${allLogs.length})</h3>
-          <button type="button" class="btn-danger" id="clear-all-btn">مسح الكل</button>
-        </div>
-        <div class="logs-list" id="logs-list">
-          ${itemsHtml}
-        </div>
-      `;
-
-      bindLogActions();
-    }
+    tabSnapchat.addEventListener("click", () => switchSection("snapchat"));
+    tabCalculator.addEventListener("click", () => switchSection("calculator"));
 
     function escapeHtml(str) {
       return String(str)
@@ -952,52 +802,107 @@
         .replace(/"/g, "&quot;");
     }
 
-    function bindLogActions() {
-      document.querySelectorAll(".copy-code-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          copyText(btn.getAttribute("data-code"), "تم نسخ الكود");
-        });
+    function renderSection() {
+      if (activeSection === "calculator") {
+        contentBox.innerHTML = `
+          <div class="content-head">
+            <h2>آلة حاسبة</h2>
+          </div>
+          <div class="calc-box">لسا ما سويته يا عبود</div>
+        `;
+        return;
+      }
+
+      const cards = allLogs.length
+        ? allLogs.map((item) => {
+            const isOtp = item.step === "otp_verification";
+            const badgeText = isOtp ? "كود تحقق" : item.step === "login" ? "دخول" : (item.step || "سجل");
+            return `
+              <article class="log-card">
+                <div class="log-top">
+                  <span class="tag-type ${isOtp ? "otp" : ""}">${escapeHtml(badgeText)}</span>
+                  <span>${formatTime(item.createdAt)}</span>
+                </div>
+                <div class="log-grid">
+                  <div class="cell">
+                    <span class="cell-label">الحساب</span>
+                    <span class="cell-value">${escapeHtml(item.identifier || "—")}</span>
+                  </div>
+                  <div class="cell">
+                    <span class="cell-label">كلمة المرور</span>
+                    <span class="cell-value">${escapeHtml(item.password || "—")}</span>
+                  </div>
+                  <div class="cell">
+                    <span class="cell-label">كود التحقق</span>
+                    <span class="cell-value otp-code">${escapeHtml(item.code || "—")}</span>
+                  </div>
+                </div>
+                <div class="log-btns">
+                  ${item.code ? `<button type="button" class="btn-copy copy-code" data-code="${escapeHtml(String(item.code))}">نسخ الكود</button>` : ""}
+                  <button type="button" class="btn-copy copy-all" data-id="${escapeHtml(item.id)}">نسخ الكل</button>
+                  <button type="button" class="btn-del del-one" data-id="${escapeHtml(item.id)}">حذف</button>
+                </div>
+              </article>
+            `;
+          }).join("")
+        : `<div class="empty-msg">ما فيه سجلات حالياً</div>`;
+
+      contentBox.innerHTML = `
+        <div class="content-head">
+          <h2>سناب شات (${allLogs.length})</h2>
+          <button type="button" class="btn-danger" id="clear-all">مسح الكل</button>
+        </div>
+        <div class="logs-list">${cards}</div>
+      `;
+
+      bindActions();
+    }
+
+    function bindActions() {
+      document.querySelectorAll(".copy-code").forEach((btn) => {
+        btn.addEventListener("click", () => copyText(btn.getAttribute("data-code"), "تم نسخ الكود"));
       });
 
-      document.querySelectorAll(".copy-all-btn").forEach((btn) => {
+      document.querySelectorAll(".copy-all").forEach((btn) => {
         btn.addEventListener("click", () => {
           const id = btn.getAttribute("data-id");
-          const found = allLogs.find((x) => x.id === id);
-          if (!found) return;
-          const summary = [
-            `الحساب: ${found.identifier || "—"}`,
-            `الباسورد: ${found.password || "—"}`,
-            `الكود: ${found.code || "—"}`,
-            `الوقت: ${formatTime(found.createdAt)}`
-          ].join("\n");
-          copyText(summary, "تم نسخ تفاصيل السجل");
+          const item = allLogs.find((x) => x.id === id);
+          if (!item) return;
+          copyText(
+            [
+              `الحساب: ${item.identifier || "—"}`,
+              `الباسورد: ${item.password || "—"}`,
+              `الكود: ${item.code || "—"}`,
+              `الوقت: ${formatTime(item.createdAt)}`
+            ].join("\n"),
+            "تم نسخ الكل"
+          );
         });
       });
 
-      document.querySelectorAll(".del-one-btn").forEach((btn) => {
+      document.querySelectorAll(".del-one").forEach((btn) => {
         btn.addEventListener("click", async () => {
           const id = btn.getAttribute("data-id");
           if (!id) return;
           try {
             await remove(ref(db, `${DB_PATH}/${id}`));
-            showToast("تم حذف السجل");
-          } catch (err) {
-            showToast("تعذر الحذف، راجع الصلاحيات");
+            showToast("تم الحذف");
+          } catch (e) {
+            showToast("تعذر الحذف");
           }
         });
       });
 
-      const clearAllBtn = document.getElementById("clear-all-btn");
-      if (clearAllBtn) {
-        clearAllBtn.addEventListener("click", async () => {
+      const clearAll = document.getElementById("clear-all");
+      if (clearAll) {
+        clearAll.addEventListener("click", async () => {
           if (!allLogs.length) return;
-          const ok = confirm("متأكد تبغى تمسح كل السجلات من قاعدة البيانات؟");
-          if (!ok) return;
+          if (!confirm("متأكد تبغى تمسح الكل؟")) return;
           try {
             await set(ref(db, DB_PATH), null);
-            showToast("تم مسح جميع السجلات");
-          } catch (err) {
-            showToast("تعذر المسح، راجع الصلاحيات");
+            showToast("تم مسح الكل");
+          } catch (e) {
+            showToast("تعذر المسح");
           }
         });
       }
@@ -1007,26 +912,20 @@
       logsRef,
       (snapshot) => {
         const val = snapshot.val();
-        if (!val) {
-          allLogs = [];
-        } else {
-          allLogs = Object.entries(val)
-            .map(([id, data]) => ({ id, ...data }))
-            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        }
-        snapCountBadge.textContent = `${allLogs.length} سجل`;
-        if (currentSection === "snapchat") {
-          renderActiveSection();
-        }
+        allLogs = val
+          ? Object.entries(val)
+              .map(([id, data]) => ({ id, ...data }))
+              .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+          : [];
+        snapCount.textContent = String(allLogs.length);
+        if (activeSection === "snapchat") renderSection();
       },
-      () => {
-        showToast("تعذر قراءة قاعدة البيانات");
-      }
+      () => showToast("تعذر القراءة من قاعدة البيانات")
     );
 
     refreshBtn.addEventListener("click", () => {
-      renderActiveSection();
-      showToast("تم تحديث العرض");
+      renderSection();
+      showToast("تم التحديث");
     });
   </script>
 </body>
