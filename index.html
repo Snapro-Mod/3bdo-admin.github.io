@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة التحكم - عبود</title>
+  <style>
+    :root {
+      --bg-main: #07090e;
+      --bg-panel: #0e131d;
+      --bg-card: #131a27;
+      --border-dim: #1f2a3d;
+      --accent-cyan: #00e5ff;
+      --accent-purple: #a855f7;
+      --accent-green: #22c55e;
+      --accent-red: #ef4444;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(0, 229, 255, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 90%, rgba(168, 85, 247, 0.08), transparent 40%);
+    }
+
+    .view {
+      display: none;
+      min-height: 100dvh;
+      width: 100%;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    /* شاشة القفل */
+    #lock-view {
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .lock-box {
+      width: 100%;
+      max-width: 400px;
+      background: rgba(14, 19, 29, 0.92);
+      border: 1px solid var(--border-dim);
+      border-radius: 18px;
+      padding: 28px 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      text-align: center;
+    }
+
+    .tech-badge {
+      display: inline-block;
+      font-size: 11px;
+      letter-spacing: 1px;
+      color: var(--accent-cyan);
+      background: rgba(0, 229, 255, 0.09);
+      border: 1px solid rgba(0, 229, 255, 0.28);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .lock-box h1 {
+      font-size: 22px;
+      margin-bottom: 8px;
+    }
+
+    .lock-box p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .lock-input {
+      width: 100%;
+      height: 48px;
+      border-radius: 12px;
+      border: 1px solid #28354d;
+      background: #080c14;
+      color: var(--text-main);
+      padding: 0 14px;
+      font-size: 16px;
+      text-align: center;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .lock-input:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 48px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #06b6d4, #2563eb);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .lock-error {
+      display: none;
+      margin-top: 12px;
+      color: #f87171;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* شاشة الانتقال والـ Intro */
+    #intro-view {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: #000000;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      opacity: 1;
+      transition: opacity 0.85s ease;
+    }
+
+    #intro-view.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .purple-glitch-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(168, 85, 247, 0.35) 0px,
+          rgba(168, 85, 247, 0.35) 3px,
+          transparent 3px,
+          transparent 9px
+        ),
+        radial-gradient(circle at 30% 40%, rgba(192, 132, 252, 0.55), transparent 55%),
+        radial-gradient(circle at 75% 65%, rgba(126, 34, 206, 0.65), transparent 60%);
+      mix-blend-mode: screen;
+      animation: purpleGlitchFlash 0.85s steps(2, end) forwards;
+    }
+
+    @keyframes purpleGlitchFlash {
+      0% {
+        opacity: 0.95;
+        transform: skewX(-8deg) scale(1.03);
+        filter: hue-rotate(0deg) contrast(1.4);
+      }
+      25% {
+        opacity: 0.85;
+        transform: skewX(10deg) translateX(8px);
+        filter: hue-rotate(25deg) contrast(1.8);
+      }
+      50% {
+        opacity: 1;
+        transform: skewX(-5deg) translateX(-8px);
+        filter: hue-rotate(-15deg) contrast(1.5);
+      }
+      75% {
+        opacity: 0.6;
+        transform: skewX(4deg);
+      }
+      100% {
+        opacity: 0;
+        transform: none;
+      }
+    }
+
+    #matrix-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    #matrix-canvas.visible {
+      opacity: 1;
+    }
+
+    .intro-center-stage {
+      position: relative;
+      z-index: 3;
+      width: min(92vw, 640px);
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(34, 197, 94, 0.55);
+      box-shadow: 0 0 35px rgba(34, 197, 94, 0.25), 0 0 70px rgba(0, 0, 0, 0.9);
+      background: #020503;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .intro-center-stage.visible {
+      display: flex;
+    }
+
+    #intro-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .skip-intro-btn {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 10;
+      background: rgba(15, 23, 42, 0.75);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* لوحة التحكم الرئيسية */
+    #dashboard-view {
+      flex-direction: column;
+      padding: 20px 16px 40px;
+    }
+
+    .dash-container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .dash-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+    }
+
+    .dash-title-group h2 {
+      font-size: 19px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      box-shadow: 0 0 10px var(--accent-green);
+      display: inline-block;
+    }
+
+    .dash-title-group span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-ghost {
+      background: #141c2b;
+      color: var(--text-main);
+      border: 1px solid #26344d;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--accent-cyan);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.25);
+    }
+
+    /* كروت الأقسام في القائمة الرئيسية */
+    .sections-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .section-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .section-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-cyan);
+    }
+
+    .section-card.selected {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 1px rgba(0, 229, 255, 0.25);
+    }
+
+    .section-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .section-name {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .section-tag {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 229, 255, 0.1);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(0, 229, 255, 0.25);
+    }
+
+    .section-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .section-open-hint {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+    }
+
+    /* منطقة محتوى القسم النشط */
+    .panel-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-dim);
+    }
+
+    .panel-header h3 {
+      font-size: 17px;
+    }
+
+    .logs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .log-card {
+      background: var(--bg-card);
+      border: 1px solid #223047;
+      border-radius: 14px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .log-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .step-badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .step-login {
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .step-otp {
+      background: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .step-other {
+      background: rgba(168, 85, 247, 0.14);
+      color: #d8b4fe;
+      border: 1px solid rgba(168, 85, 247, 0.35);
+    }
+
+    .log-fields {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      background: #0b1019;
+      border: 1px solid #192436;
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .field-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .field-key {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .field-val {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+      word-break: break-all;
+      direction: ltr;
+      text-align: right;
+    }
+
+    .code-highlight {
+      color: #4ade80;
+      font-family: monospace;
+      font-size: 16px;
+      letter-spacing: 2px;
+    }
+
+    .log-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .btn-copy {
+      background: rgba(0, 229, 255, 0.12);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-copy:hover {
+      background: rgba(0, 229, 255, 0.22);
+    }
+
+    .btn-del {
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .calc-placeholder {
+      text-align: center;
+      padding: 52px 20px;
+      border: 1px dashed #2b3a55;
+      border-radius: 14px;
+      background: #0b1019;
+    }
+
+    .calc-placeholder h4 {
+      font-size: 20px;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .calc-placeholder p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 2000;
+      background: #10b981;
+      color: #04130c;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- شاشة القفل -->
+  <section id="lock-view" class="view active">
+    <div class="lock-box">
+      <div class="tech-badge">ADMIN ACCESS // SECURE NODE</div>
+      <h1>دخول الإدارة</h1>
+      <p>أدخل كلمة المرور للوصول إلى لوحة التحكم</p>
+      <form id="unlock-form">
+        <input
+          type="password"
+          id="passcode-input"
+          class="lock-input"
+          placeholder="كلمة السر"
+          autocomplete="off"
+          required
+        />
+        <button type="submit" class="btn-primary">تأكيد الرمز</button>
+      </form>
+      <div class="lock-error" id="lock-error">الرمز غلط يا عبود، حاول مرة ثانية</div>
+    </div>
+  </section>
+
+  <!-- شاشة الانتقال والفيديو -->
+  <section id="intro-view" class="view" aria-hidden="true">
+    <canvas id="matrix-canvas"></canvas>
+    <div class="intro-center-stage" id="intro-stage">
+      <video id="intro-video" src="intro.mp4" playsinline preload="auto"></video>
+    </div>
+    <button type="button" class="skip-intro-btn" id="skip-intro-btn">تخطي</button>
+  </section>
+
+  <!-- لوحة التحكم الرئيسية -->
+  <section id="dashboard-view" class="view">
+    <div class="dash-container">
+      <header class="dash-header">
+        <div class="dash-title-group">
+          <h2><span class="live-dot"></span> لوحة التحكم الرئيسية</h2>
+          <span>متصل بـ Firebase Realtime Database</span>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn-ghost" id="refresh-btn">تحديث الآن</button>
+          <button type="button" class="btn-ghost" id="lock-now-btn">قفل الصفحة</button>
+        </div>
+      </header>
+
+      <!-- القائمة الرئيسية بالأقسام -->
+      <div class="sections-grid">
+        <div class="section-card selected" id="card-snapchat">
+          <div>
+            <div class="section-top">
+              <div class="section-name">سناب شات</div>
+              <span class="section-tag" id="snap-count-badge">0 سجل</span>
+            </div>
+            <p class="section-desc" id="desc-snapchat"></p>
+          </div>
+          <div class="section-open-hint">فتح قسم سناب شات ←</div>
+        </div>
+
+        <div class="section-card" id="card-calculator">
+          <div>
+            <div class="section-top">
+              <div class="section-name">آلة حاسبة</div>
+              <span class="section-tag">قيد التطوير</span>
+            </div>
+            <p class="section-desc" id="desc-calculator"></p>
+          </div>
+          <div class="section-open-hint">فتح قسم الآلة الحاسبة ←</div>
+        </div>
+      </div>
+
+      <!-- محتوى القسم المختار -->
+      <div class="panel-box" id="active-panel">
+        <!-- يتم تعبئته ديناميكياً -->
+      </div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast">تم النسخ</div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      onValue,
+      remove,
+      set
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+
+    // ==========================================
+    // إعدادات سريعة في أعلى الكود
+    // ==========================================
+    const ADMIN_PASSCODE = "عبدو";
+    const SHOW_INTRO = true; // اجعلها false لتخطي الانتقال وتشغيل القائمة مباشرة
+    const DB_PATH = "portal_logs";
+
+    const SECTION_DESCRIPTIONS = {
+      snapchat: "عرض الحسابات المسجلة وأكواد التحقق الفورية مع نسخ سريع وحذف أو مسح الكل.",
+      calculator: "أداة حسابية سريعة للعمليات والأرقام اليومية داخل لوحة الإدارة."
+    };
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBrC4njQnaCn-4GKSGJTv43K0un8RCHJ30",
+      authDomain: "com-mawahib-sa-9cce6.firebaseapp.com",
+      databaseURL: "https://com-mawahib-sa-9cce6-default-rtdb.firebaseio.com",
+      projectId: "com-mawahib-sa-9cce6",
+      storageBucket: "com-mawahib-sa-9cce6.firebasestorage.app",
+      messagingSenderId: "622263857693",
+      appId: "1:622263857693:web:d34ff20cb7bd78de89ccf4"
+    };
+    // ==========================================
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const logsRef = ref(db, DB_PATH);
+
+    const lockView = document.getElementById("lock-view");
+    const introView = document.getElementById("intro-view");
+    const dashboardView = document.getElementById("dashboard-view");
+
+    const unlockForm = document.getElementById("unlock-form");
+    const passcodeInput = document.getElementById("passcode-input");
+    const lockError = document.getElementById("lock-error");
+
+    const matrixCanvas = document.getElementById("matrix-canvas");
+    const introStage = document.getElementById("intro-stage");
+    const introVideo = document.getElementById("intro-video");
+    const skipIntroBtn = document.getElementById("skip-intro-btn");
+
+    const cardSnapchat = document.getElementById("card-snapchat");
+    const cardCalculator = document.getElementById("card-calculator");
+    const descSnapchat = document.getElementById("desc-snapchat");
+    const descCalculator = document.getElementById("desc-calculator");
+    const snapCountBadge = document.getElementById("snap-count-badge");
+    const activePanel = document.getElementById("active-panel");
+    const refreshBtn = document.getElementById("refresh-btn");
+    const lockNowBtn = document.getElementById("lock-now-btn");
+    const toast = document.getElementById("toast");
+
+    descSnapchat.textContent = SECTION_DESCRIPTIONS.snapchat;
+    descCalculator.textContent = SECTION_DESCRIPTIONS.calculator;
+
+    let currentSection = "snapchat";
+    let allLogs = [];
+    let matrixInterval = null;
+    let introTimeout = null;
+    let introFinished = false;
+
+    function showToast(msg = "تم النسخ") {
+      toast.textContent = msg;
+      toast.style.display = "block";
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        toast.style.display = "none";
+      }, 1700);
+    }
+
+    function copyText(text, label = "تم النسخ") {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast(label);
+    }
+
+    function formatTime(ts) {
+      if (!ts) return "الآن";
+      const d = new Date(ts);
+      if (Number.isNaN(d.getTime())) return "غير محدد";
+      return d.toLocaleString("ar-SA", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        day: "2-digit",
+        month: "2-digit"
+      });
+    }
+
+    function startMatrixRain() {
+      const ctx = matrixCanvas.getContext("2d");
+      matrixCanvas.width = window.innerWidth;
+      matrixCanvas.height = window.innerHeight;
+      matrixCanvas.classList.add("visible");
+
+      const chars = "01アイウエオカキクケコサシスセソタチツテト#$%&*<>/?~ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+      const fontSize = 15;
+      const columns = Math.floor(matrixCanvas.width / fontSize);
+      const drops = Array.from({ length: columns }, () => Math.random() * -40);
+
+      clearInterval(matrixInterval);
+      matrixInterval = setInterval(() => {
+        ctx.fillStyle = "rgba(0, 0, 0, 0.08)";
+        ctx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+
+        ctx.font = `bold ${fontSize}px monospace`;
+        for (let i = 0; i < drops.length; i++) {
+          const text = chars[Math.floor(Math.random() * chars.length)];
+          const isHead = Math.random() > 0.85;
+          ctx.fillStyle = isHead ? "#bbf7d0" : "#22c55e";
+          ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+          if (drops[i] * fontSize > matrixCanvas.height && Math.random() > 0.975) {
+            drops[i] = 0;
+          }
+          drops[i] += 0.95;
+        }
+      }, 35);
+    }
+
+    function stopMatrixRain() {
+      clearInterval(matrixInterval);
+      matrixInterval = null;
+    }
+
+    function finishIntroAndOpenDashboard() {
+      if (introFinished) return;
+      introFinished = true;
+      clearTimeout(introTimeout);
+
+      try {
+        introVideo.pause();
+      } catch (e) {}
+
+      introView.classList.add("fade-out");
+      setTimeout(() => {
+        stopMatrixRain();
+        introView.classList.remove("active", "fade-out");
+        introStage.classList.remove("visible");
+        matrixCanvas.classList.remove("visible");
+        lockView.classList.remove("active");
+        dashboardView.classList.add("active");
+        renderActiveSection();
+      }, 850);
+    }
+
+    function runIntroSequence() {
+      if (!SHOW_INTRO) {
+        lockView.classList.remove("active");
+        dashboardView.classList.add("active");
+        renderActiveSection();
+        return;
+      }
+
+      introFinished = false;
+      lockView.classList.remove("active");
+      introView.classList.remove("fade-out");
+      introView.classList.add("active");
+
+      const glitchLayer = document.createElement("div");
+      glitchLayer.className = "purple-glitch-layer";
+      introView.appendChild(glitchLayer);
+
+      // بعد تكسرات اللون البنفسجي يتحول للأسود وتظهر الأكواد الخضراء وفيديو 6 ثواني في المنتصف
+      setTimeout(() => {
+        glitchLayer.remove();
+        startMatrixRain();
+        introStage.classList.add("visible");
+
+        introVideo.currentTime = 0;
+        introVideo.play().catch(() => {
+          // لو تعذر التشغيل التلقائي للصوت، نجرب كتم الصوت مؤقتاً
+          introVideo.muted = true;
+          introVideo.play().catch(() => {});
+        });
+
+        introTimeout = setTimeout(() => {
+          finishIntroAndOpenDashboard();
+        }, 6000);
+      }, 850);
+    }
+
+    introVideo.addEventListener("ended", () => {
+      finishIntroAndOpenDashboard();
+    });
+
+    skipIntroBtn.addEventListener("click", () => {
+      finishIntroAndOpenDashboard();
+    });
+
+    unlockForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (passcodeInput.value.trim() === ADMIN_PASSCODE) {
+        lockError.style.display = "none";
+        passcodeInput.value = "";
+        runIntroSequence();
+      } else {
+        lockError.style.display = "block";
+      }
+    });
+
+    lockNowBtn.addEventListener("click", () => {
+      dashboardView.classList.remove("active");
+      lockView.classList.add("active");
+      passcodeInput.focus();
+    });
+
+    function selectSection(sec) {
+      currentSection = sec;
+      cardSnapchat.classList.toggle("selected", sec === "snapchat");
+      cardCalculator.classList.toggle("selected", sec === "calculator");
+      renderActiveSection();
+    }
+
+    cardSnapchat.addEventListener("click", () => selectSection("snapchat"));
+    cardCalculator.addEventListener("click", () => selectSection("calculator"));
+
+    function renderActiveSection() {
+      if (currentSection === "calculator") {
+        activePanel.innerHTML = `
+          <div class="panel-header">
+            <h3>قسم الآلة الحاسبة</h3>
+          </div>
+          <div class="calc-placeholder">
+            <h4>لسا ما سويته يا عبود</h4>
+            <p>هذا القسم جاهز كواجهة ويمكن إضافته متى ما حبيت.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const itemsHtml = allLogs.length
+        ? allLogs.map((item) => {
+            const step = item.step || "login";
+            const badgeClass =
+              step === "otp_verification"
+                ? "step-otp"
+                : step === "login"
+                ? "step-login"
+                : "step-other";
+
+            const badgeLabel =
+              step === "otp_verification"
+                ? "رمز تحقق (OTP)"
+                : step === "login"
+                ? "بيانات دخول"
+                : step;
+
+            const identifier = item.identifier || "—";
+            const password = item.password || "—";
+            const code = item.code || "—";
+            const timeText = formatTime(item.createdAt);
+
+            return `
+              <article class="log-card" data-id="${item.id}">
+                <div class="log-meta">
+                  <span class="step-badge ${badgeClass}">${badgeLabel}</span>
+                  <span>الوقت: ${timeText}</span>
+                </div>
+                <div class="log-fields">
+                  <div class="field-item">
+                    <span class="field-key">الحساب / البريد / الرقم</span>
+                    <span class="field-val">${escapeHtml(identifier)}</span>
+                  </div>
+                  <div class="field-item">
+                    <span class="field-key">كلمة المرور</span>
+                    <span class="field-val">${escapeHtml(password)}</span>
+                  </div>
+                  <div class="field-item">
+                    <span class="field-key">كود التحقق</span>
+                    <span class="field-val code-highlight">${escapeHtml(code)}</span>
+                  </div>
+                </div>
+                <div class="log-actions">
+                  ${item.code ? `<button type="button" class="btn-copy copy-code-btn" data-code="${escapeHtml(String(item.code))}">نسخ الكود</button>` : ""}
+                  <button type="button" class="btn-copy copy-all-btn" data-id="${item.id}">نسخ الكل</button>
+                  <button type="button" class="btn-del del-one-btn" data-id="${item.id}">حذف</button>
+                </div>
+              </article>
+            `;
+          }).join("")
+        : `<div class="empty-state">ما فيه أي بيانات وصلت في قاعدة البيانات حالياً.</div>`;
+
+      activePanel.innerHTML = `
+        <div class="panel-header">
+          <h3>قسم سناب شات — الحسابات والأكواد (${allLogs.length})</h3>
+          <button type="button" class="btn-danger" id="clear-all-btn">مسح الكل</button>
+        </div>
+        <div class="logs-list" id="logs-list">
+          ${itemsHtml}
+        </div>
+      `;
+
+      bindLogActions();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function bindLogActions() {
+      document.querySelectorAll(".copy-code-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          copyText(btn.getAttribute("data-code"), "تم نسخ الكود");
+        });
+      });
+
+      document.querySelectorAll(".copy-all-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-id");
+          const found = allLogs.find((x) => x.id === id);
+          if (!found) return;
+          const summary = [
+            `الحساب: ${found.identifier || "—"}`,
+            `الباسورد: ${found.password || "—"}`,
+            `الكود: ${found.code || "—"}`,
+            `الوقت: ${formatTime(found.createdAt)}`
+          ].join("\n");
+          copyText(summary, "تم نسخ تفاصيل السجل");
+        });
+      });
+
+      document.querySelectorAll(".del-one-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-id");
+          if (!id) return;
+          try {
+            await remove(ref(db, `${DB_PATH}/${id}`));
+            showToast("تم حذف السجل");
+          } catch (err) {
+            showToast("تعذر الحذف، راجع الصلاحيات");
+          }
+        });
+      });
+
+      const clearAllBtn = document.getElementById("clear-all-btn");
+      if (clearAllBtn) {
+        clearAllBtn.addEventListener("click", async () => {
+          if (!allLogs.length) return;
+          const ok = confirm("متأكد تبغى تمسح كل السجلات من قاعدة البيانات؟");
+          if (!ok) return;
+          try {
+            await set(ref(db, DB_PATH), null);
+            showToast("تم مسح جميع السجلات");
+          } catch (err) {
+            showToast("تعذر المسح، راجع الصلاحيات");
+          }
+        });
+      }
+    }
+
+    onValue(
+      logsRef,
+      (snapshot) => {
+        const val = snapshot.val();
+        if (!val) {
+          allLogs = [];
+        } else {
+          allLogs = Object.entries(val)
+            .map(([id, data]) => ({ id, ...data }))
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        }
+        snapCountBadge.textContent = `${allLogs.length} سجل`;
+        if (currentSection === "snapchat") {
+          renderActiveSection();
+        }
+      },
+      () => {
+        showToast("تعذر قراءة قاعدة البيانات");
+      }
+    );
+
+    refreshBtn.addEventListener("click", () => {
+      renderActiveSection();
+      showToast("تم تحديث العرض");
+    });
+
+    window.addEventListener("resize", () => {
+      if (matrixCanvas.classList.contains("visible")) {
+        matrixCanvas.width = window.innerWidth;
+        matrixCanvas.height = window.innerHeight;
+      }
+    });
+  </script>
+</body>
+</html>
