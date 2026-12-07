@@ -11,9 +11,7 @@
       --bg-card: #131a27;
       --border-dim: #1f2a3d;
       --accent-cyan: #00e5ff;
-      --accent-purple: #a855f7;
       --accent-green: #22c55e;
-      --accent-red: #ef4444;
       --text-main: #f1f5f9;
       --text-muted: #94a3b8;
     }
@@ -116,10 +114,6 @@
       cursor: pointer;
     }
 
-    .btn-primary:hover {
-      filter: brightness(1.08);
-    }
-
     .lock-error {
       display: none;
       margin-top: 12px;
@@ -138,7 +132,7 @@
       justify-content: center;
       overflow: hidden;
       opacity: 1;
-      transition: opacity 0.85s ease;
+      transition: opacity 0.9s ease;
     }
 
     #intro-view.fade-out {
@@ -146,75 +140,94 @@
       pointer-events: none;
     }
 
-    .purple-glitch-layer {
+    /* تكسرات بنفسجية شديدة توهم بتعطل الشاشة */
+    .purple-failure-overlay {
       position: absolute;
-      inset: 0;
-      z-index: 5;
+      inset: -12px;
+      z-index: 6;
       pointer-events: none;
       background:
+        linear-gradient(125deg, transparent 22%, rgba(168, 85, 247, 0.85) 23%, rgba(88, 28, 135, 0.95) 26%, transparent 27%),
+        linear-gradient(238deg, transparent 48%, rgba(216, 180, 254, 0.9) 49%, rgba(126, 34, 206, 0.95) 52%, transparent 53%),
         repeating-linear-gradient(
           0deg,
-          rgba(168, 85, 247, 0.35) 0px,
-          rgba(168, 85, 247, 0.35) 3px,
-          transparent 3px,
-          transparent 9px
+          rgba(147, 51, 234, 0.45) 0px,
+          rgba(147, 51, 234, 0.45) 2px,
+          rgba(15, 23, 42, 0.85) 2px,
+          rgba(15, 23, 42, 0.85) 6px
         ),
-        radial-gradient(circle at 30% 40%, rgba(192, 132, 252, 0.55), transparent 55%),
-        radial-gradient(circle at 75% 65%, rgba(126, 34, 206, 0.65), transparent 60%);
-      mix-blend-mode: screen;
-      animation: purpleGlitchFlash 0.85s steps(2, end) forwards;
+        radial-gradient(circle at 50% 45%, rgba(192, 132, 252, 0.7), rgba(59, 7, 100, 0.92) 75%);
+      animation: displayHardwareFailure 0.95s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
     }
 
-    @keyframes purpleGlitchFlash {
+    @keyframes displayHardwareFailure {
       0% {
-        opacity: 0.95;
-        transform: skewX(-8deg) scale(1.03);
-        filter: hue-rotate(0deg) contrast(1.4);
-      }
-      25% {
-        opacity: 0.85;
-        transform: skewX(10deg) translateX(8px);
-        filter: hue-rotate(25deg) contrast(1.8);
-      }
-      50% {
         opacity: 1;
-        transform: skewX(-5deg) translateX(-8px);
-        filter: hue-rotate(-15deg) contrast(1.5);
+        transform: translate(0, 0) scale(1.04) skewX(-12deg);
+        filter: contrast(2.2) brightness(1.4);
       }
-      75% {
-        opacity: 0.6;
-        transform: skewX(4deg);
+      18% {
+        opacity: 0.95;
+        transform: translate(-14px, 6px) scale(1.08) skewX(18deg);
+        filter: contrast(2.8) brightness(0.75) hue-rotate(20deg);
+      }
+      36% {
+        opacity: 1;
+        transform: translate(16px, -9px) scale(1.02) skewX(-22deg);
+        filter: contrast(3.2) brightness(1.6) hue-rotate(-25deg);
+      }
+      58% {
+        opacity: 0.9;
+        transform: translate(-10px, -5px) scale(1.06) skewX(14deg);
+        filter: contrast(2.5) brightness(0.6);
+      }
+      80% {
+        opacity: 0.7;
+        transform: translate(7px, 4px) scale(1.01) skewX(-6deg);
+        filter: contrast(1.8) brightness(1.1);
       }
       100% {
         opacity: 0;
-        transform: none;
+        transform: translate(0, 0) scale(1) skewX(0deg);
+        filter: none;
       }
     }
 
-    #matrix-canvas {
+    /* نص أكواد خضراء فعلي في كامل الشاشة */
+    .real-code-stream {
       position: absolute;
       inset: 0;
-      width: 100%;
-      height: 100%;
       z-index: 1;
+      padding: 16px;
+      overflow: hidden;
+      font-family: "Courier New", Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #22c55e;
+      white-space: pre-wrap;
+      word-break: break-all;
       opacity: 0;
-      transition: opacity 0.4s ease;
+      transition: opacity 0.35s ease;
+      text-shadow: 0 0 8px rgba(34, 197, 94, 0.35);
+      user-select: none;
+      pointer-events: none;
     }
 
-    #matrix-canvas.visible {
+    .real-code-stream.visible {
       opacity: 1;
     }
 
+    /* فيديو مربع في المنتصف */
     .intro-center-stage {
       position: relative;
       z-index: 3;
-      width: min(92vw, 640px);
-      aspect-ratio: 16 / 9;
-      border-radius: 14px;
+      width: min(76vw, 420px);
+      aspect-ratio: 1 / 1;
+      border-radius: 16px;
       overflow: hidden;
-      border: 1px solid rgba(34, 197, 94, 0.55);
-      box-shadow: 0 0 35px rgba(34, 197, 94, 0.25), 0 0 70px rgba(0, 0, 0, 0.9);
-      background: #020503;
+      border: 1px solid rgba(34, 197, 94, 0.65);
+      box-shadow: 0 0 35px rgba(34, 197, 94, 0.25), 0 0 80px rgba(0, 0, 0, 0.95);
+      background: #000000;
       display: none;
       align-items: center;
       justify-content: center;
@@ -228,20 +241,6 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-    }
-
-    .skip-intro-btn {
-      position: fixed;
-      bottom: 20px;
-      left: 20px;
-      z-index: 10;
-      background: rgba(15, 23, 42, 0.75);
-      color: #cbd5e1;
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      border-radius: 999px;
-      padding: 7px 14px;
-      font-size: 12px;
-      cursor: pointer;
     }
 
     /* لوحة التحكم الرئيسية */
@@ -326,7 +325,6 @@
       background: rgba(239, 68, 68, 0.25);
     }
 
-    /* كروت الأقسام في القائمة الرئيسية */
     .sections-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
@@ -389,7 +387,6 @@
       color: var(--accent-cyan);
     }
 
-    /* منطقة محتوى القسم النشط */
     .panel-box {
       background: var(--bg-panel);
       border: 1px solid var(--border-dim);
@@ -551,12 +548,6 @@
     .calc-placeholder h4 {
       font-size: 20px;
       color: var(--text-main);
-      margin-bottom: 8px;
-    }
-
-    .calc-placeholder p {
-      font-size: 13px;
-      color: var(--text-muted);
     }
 
     .toast {
@@ -581,8 +572,8 @@
   <section id="lock-view" class="view active">
     <div class="lock-box">
       <div class="tech-badge">ADMIN ACCESS // SECURE NODE</div>
-      <h1>دخول الإدارة</h1>
-      <p>أدخل كلمة المرور للوصول إلى لوحة التحكم</p>
+      <h1>دخول</h1>
+      <p>اكتب كلمة السر عشان تفتح الصفحة</p>
       <form id="unlock-form">
         <input
           type="password"
@@ -592,7 +583,7 @@
           autocomplete="off"
           required
         />
-        <button type="submit" class="btn-primary">تأكيد الرمز</button>
+        <button type="submit" class="btn-primary">دخول</button>
       </form>
       <div class="lock-error" id="lock-error">الرمز غلط يا عبود، حاول مرة ثانية</div>
     </div>
@@ -600,11 +591,10 @@
 
   <!-- شاشة الانتقال والفيديو -->
   <section id="intro-view" class="view" aria-hidden="true">
-    <canvas id="matrix-canvas"></canvas>
+    <pre id="real-code-stream" class="real-code-stream"></pre>
     <div class="intro-center-stage" id="intro-stage">
       <video id="intro-video" src="intro.mp4" playsinline preload="auto"></video>
     </div>
-    <button type="button" class="skip-intro-btn" id="skip-intro-btn">تخطي</button>
   </section>
 
   <!-- لوحة التحكم الرئيسية -->
@@ -612,12 +602,12 @@
     <div class="dash-container">
       <header class="dash-header">
         <div class="dash-title-group">
-          <h2><span class="live-dot"></span> لوحة التحكم الرئيسية</h2>
+          <h2><span class="live-dot"></span> القائمة الرئيسية</h2>
           <span>متصل بـ Firebase Realtime Database</span>
         </div>
         <div class="header-actions">
-          <button type="button" class="btn-ghost" id="refresh-btn">تحديث الآن</button>
-          <button type="button" class="btn-ghost" id="lock-now-btn">قفل الصفحة</button>
+          <button type="button" class="btn-ghost" id="refresh-btn">تحديث</button>
+          <button type="button" class="btn-ghost" id="lock-now-btn">قفل</button>
         </div>
       </header>
 
@@ -631,51 +621,37 @@
             </div>
             <p class="section-desc" id="desc-snapchat"></p>
           </div>
-          <div class="section-open-hint">فتح قسم سناب شات ←</div>
+          <div class="section-open-hint">دخول ←</div>
         </div>
 
         <div class="section-card" id="card-calculator">
           <div>
             <div class="section-top">
               <div class="section-name">آلة حاسبة</div>
-              <span class="section-tag">قيد التطوير</span>
+              <span class="section-tag">حاسبة</span>
             </div>
             <p class="section-desc" id="desc-calculator"></p>
           </div>
-          <div class="section-open-hint">فتح قسم الآلة الحاسبة ←</div>
+          <div class="section-open-hint">دخول ←</div>
         </div>
       </div>
 
       <!-- محتوى القسم المختار -->
-      <div class="panel-box" id="active-panel">
-        <!-- يتم تعبئته ديناميكياً -->
-      </div>
+      <div class="panel-box" id="active-panel"></div>
     </div>
   </section>
 
   <div class="toast" id="toast">تم النسخ</div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-    import {
-      getDatabase,
-      ref,
-      onValue,
-      remove,
-      set
-    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
-
     // ==========================================
-    // إعدادات سريعة في أعلى الكود
+    // المتغيرات الرئيسية أعلى الكود
     // ==========================================
+    const SHOW_INTRO = true; // true أو false
     const ADMIN_PASSCODE = "عبدو";
-    const SHOW_INTRO = true; // اجعلها false لتخطي الانتقال وتشغيل القائمة مباشرة
+    const SNAPCHAT_DESCRIPTION = "هنا تلقى الحسابات ورموز التحقق والوقت مع نسخ وحذف ومسح الكل.";
+    const CALCULATOR_DESCRIPTION = "قسم الآلة الحاسبة للعمليات والحسابات السريعة.";
     const DB_PATH = "portal_logs";
-
-    const SECTION_DESCRIPTIONS = {
-      snapchat: "عرض الحسابات المسجلة وأكواد التحقق الفورية مع نسخ سريع وحذف أو مسح الكل.",
-      calculator: "أداة حسابية سريعة للعمليات والأرقام اليومية داخل لوحة الإدارة."
-    };
 
     const firebaseConfig = {
       apiKey: "AIzaSyBrC4njQnaCn-4GKSGJTv43K0un8RCHJ30",
@@ -687,6 +663,15 @@
       appId: "1:622263857693:web:d34ff20cb7bd78de89ccf4"
     };
     // ==========================================
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      onValue,
+      remove,
+      set
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
@@ -700,10 +685,9 @@
     const passcodeInput = document.getElementById("passcode-input");
     const lockError = document.getElementById("lock-error");
 
-    const matrixCanvas = document.getElementById("matrix-canvas");
+    const realCodeStream = document.getElementById("real-code-stream");
     const introStage = document.getElementById("intro-stage");
     const introVideo = document.getElementById("intro-video");
-    const skipIntroBtn = document.getElementById("skip-intro-btn");
 
     const cardSnapchat = document.getElementById("card-snapchat");
     const cardCalculator = document.getElementById("card-calculator");
@@ -715,14 +699,23 @@
     const lockNowBtn = document.getElementById("lock-now-btn");
     const toast = document.getElementById("toast");
 
-    descSnapchat.textContent = SECTION_DESCRIPTIONS.snapchat;
-    descCalculator.textContent = SECTION_DESCRIPTIONS.calculator;
+    descSnapchat.textContent = SNAPCHAT_DESCRIPTION;
+    descCalculator.textContent = CALCULATOR_DESCRIPTION;
 
     let currentSection = "snapchat";
     let allLogs = [];
-    let matrixInterval = null;
+    let codeStreamInterval = null;
     let introTimeout = null;
     let introFinished = false;
+
+    const codeTemplates = [
+      "async function verifySessionToken(payload) { const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(payload)); return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join(''); }",
+      "kernel.socket.bind('0.0.0.0:443', { tls: 'TLSv1.3', cipherSuite: 'ECDHE-ECDSA-AES256-GCM-SHA384', nonBlocking: true });",
+      "for (let i = 0; i < 64; i++) { ringBuffer[(ptr + i) & 0xFF] = ((state[i % 8] ^ 0xA5A55A5A) >>> 3) | (state[i % 8] << 29); }",
+      "SELECT stream_id, node_hash, entropy_score FROM telemetry_frames WHERE parity_ok = 1 ORDER BY seq_num DESC LIMIT 128;",
+      "const framePtr = new Uint32Array(sharedSlab, offsetByte, 1024); Atomics.xor(framePtr, 17, 0x9E3779B9); const checksum = framePtr.reduce((acc, v) => (acc ^ v) >>> 0, 0x13572468);",
+      "export const pipeline = compose(decodePacketHeader, validateFrameCrc32, decryptPayloadStream, dispatchWorkerQueue);"
+    ];
 
     function showToast(msg = "تم النسخ") {
       toast.textContent = msg;
@@ -765,40 +758,26 @@
       });
     }
 
-    function startMatrixRain() {
-      const ctx = matrixCanvas.getContext("2d");
-      matrixCanvas.width = window.innerWidth;
-      matrixCanvas.height = window.innerHeight;
-      matrixCanvas.classList.add("visible");
+    function startRealCodeStream() {
+      realCodeStream.textContent = "";
+      realCodeStream.classList.add("visible");
 
-      const chars = "01アイウエオカキクケコサシスセソタチツテト#$%&*<>/?~ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-      const fontSize = 15;
-      const columns = Math.floor(matrixCanvas.width / fontSize);
-      const drops = Array.from({ length: columns }, () => Math.random() * -40);
+      clearInterval(codeStreamInterval);
+      codeStreamInterval = setInterval(() => {
+        const snippet = codeTemplates[Math.floor(Math.random() * codeTemplates.length)];
+        const hexTail = ` // 0x${Math.floor(Math.random() * 0xffffffff).toString(16).padStart(8, "0")} [PID:${Math.floor(1000 + Math.random() * 8999)}]`;
+        realCodeStream.textContent += snippet + hexTail + "\n";
 
-      clearInterval(matrixInterval);
-      matrixInterval = setInterval(() => {
-        ctx.fillStyle = "rgba(0, 0, 0, 0.08)";
-        ctx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
-
-        ctx.font = `bold ${fontSize}px monospace`;
-        for (let i = 0; i < drops.length; i++) {
-          const text = chars[Math.floor(Math.random() * chars.length)];
-          const isHead = Math.random() > 0.85;
-          ctx.fillStyle = isHead ? "#bbf7d0" : "#22c55e";
-          ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-
-          if (drops[i] * fontSize > matrixCanvas.height && Math.random() > 0.975) {
-            drops[i] = 0;
-          }
-          drops[i] += 0.95;
+        if (realCodeStream.textContent.length > 9000) {
+          realCodeStream.textContent = realCodeStream.textContent.slice(-4500);
         }
-      }, 35);
+        realCodeStream.scrollTop = realCodeStream.scrollHeight;
+      }, 65);
     }
 
-    function stopMatrixRain() {
-      clearInterval(matrixInterval);
-      matrixInterval = null;
+    function stopRealCodeStream() {
+      clearInterval(codeStreamInterval);
+      codeStreamInterval = null;
     }
 
     function finishIntroAndOpenDashboard() {
@@ -812,14 +791,14 @@
 
       introView.classList.add("fade-out");
       setTimeout(() => {
-        stopMatrixRain();
+        stopRealCodeStream();
         introView.classList.remove("active", "fade-out");
         introStage.classList.remove("visible");
-        matrixCanvas.classList.remove("visible");
+        realCodeStream.classList.remove("visible");
         lockView.classList.remove("active");
         dashboardView.classList.add("active");
         renderActiveSection();
-      }, 850);
+      }, 900);
     }
 
     function runIntroSequence() {
@@ -835,19 +814,17 @@
       introView.classList.remove("fade-out");
       introView.classList.add("active");
 
-      const glitchLayer = document.createElement("div");
-      glitchLayer.className = "purple-glitch-layer";
-      introView.appendChild(glitchLayer);
+      const failureOverlay = document.createElement("div");
+      failureOverlay.className = "purple-failure-overlay";
+      introView.appendChild(failureOverlay);
 
-      // بعد تكسرات اللون البنفسجي يتحول للأسود وتظهر الأكواد الخضراء وفيديو 6 ثواني في المنتصف
       setTimeout(() => {
-        glitchLayer.remove();
-        startMatrixRain();
+        failureOverlay.remove();
+        startRealCodeStream();
         introStage.classList.add("visible");
 
         introVideo.currentTime = 0;
         introVideo.play().catch(() => {
-          // لو تعذر التشغيل التلقائي للصوت، نجرب كتم الصوت مؤقتاً
           introVideo.muted = true;
           introVideo.play().catch(() => {});
         });
@@ -855,14 +832,10 @@
         introTimeout = setTimeout(() => {
           finishIntroAndOpenDashboard();
         }, 6000);
-      }, 850);
+      }, 950);
     }
 
     introVideo.addEventListener("ended", () => {
-      finishIntroAndOpenDashboard();
-    });
-
-    skipIntroBtn.addEventListener("click", () => {
       finishIntroAndOpenDashboard();
     });
 
@@ -897,11 +870,10 @@
       if (currentSection === "calculator") {
         activePanel.innerHTML = `
           <div class="panel-header">
-            <h3>قسم الآلة الحاسبة</h3>
+            <h3>آلة حاسبة</h3>
           </div>
           <div class="calc-placeholder">
             <h4>لسا ما سويته يا عبود</h4>
-            <p>هذا القسم جاهز كواجهة ويمكن إضافته متى ما حبيت.</p>
           </div>
         `;
         return;
@@ -961,7 +933,7 @@
 
       activePanel.innerHTML = `
         <div class="panel-header">
-          <h3>قسم سناب شات — الحسابات والأكواد (${allLogs.length})</h3>
+          <h3>سناب شات (${allLogs.length})</h3>
           <button type="button" class="btn-danger" id="clear-all-btn">مسح الكل</button>
         </div>
         <div class="logs-list" id="logs-list">
@@ -1055,13 +1027,6 @@
     refreshBtn.addEventListener("click", () => {
       renderActiveSection();
       showToast("تم تحديث العرض");
-    });
-
-    window.addEventListener("resize", () => {
-      if (matrixCanvas.classList.contains("visible")) {
-        matrixCanvas.width = window.innerWidth;
-        matrixCanvas.height = window.innerHeight;
-      }
     });
   </script>
 </body>
